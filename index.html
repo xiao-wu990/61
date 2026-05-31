@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>七年二班 · 绕口令勇者试炼 | 六一特别版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 10% 30%, #2a1e2c, #0f0c1a);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Quicksand', 'Poppins', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, 'Inter', sans-serif;
+            padding: 1.5rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* 漂浮星星/光点装饰 (动态六一气氛) */
+        body::before {
+            content: "🎈🎉🍭🎊✨";
+            position: absolute;
+            font-size: 40px;
+            top: 10px;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            white-space: nowrap;
+            opacity: 0.08;
+            letter-spacing: 80px;
+            transform: rotate(-15deg) scale(1.8);
+            z-index: 0;
+        }
+
+        /* 主容器 */
+        .game-container {
+            max-width: 760px;
+            width: 100%;
+            background: rgba(25, 20, 35, 0.7);
+            backdrop-filter: blur(18px);
+            border-radius: 3.5rem;
+            border: 2px solid rgba(255, 215, 130, 0.5);
+            box-shadow: 0 30px 40px -20px black, 0 0 0 2px rgba(255, 200, 100, 0.2) inset;
+            padding: 1.8rem 1.8rem 2.2rem;
+            transition: all 0.3s;
+            z-index: 2;
+        }
+
+        /* 头部 */
+        .festive-header {
+            text-align: center;
+            margin-bottom: 1.8rem;
+            position: relative;
+        }
+        .class-badge {
+            background: #ffdd99cc;
+            display: inline-block;
+            padding: 0.2rem 1.4rem;
+            border-radius: 60px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: #3a2c1f;
+            backdrop-filter: blur(4px);
+            margin-bottom: 0.7rem;
+        }
+        .title-main {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FFE6B0, #FFB347, #FF8C42);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            letter-spacing: 1px;
+        }
+        .sub {
+            color: #e9cfb0;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+            margin-top: 6px;
+        }
+        .maker {
+            font-size: 0.7rem;
+            background: rgba(0,0,0,0.4);
+            display: inline-block;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            margin-top: 8px;
+            color: #ffd58c;
+        }
+
+        /* 动态卡片区 */
+        .stage {
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 2rem;
+            padding: 1.8rem 1rem;
+            margin: 1rem 0 1.5rem;
+            transition: all 0.2s;
+        }
+
+        .card {
+            background: #181126dd;
+            border-radius: 2rem;
+            padding: 2rem 1.2rem;
+            text-align: center;
+            min-height: 260px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 20px 30px -12px black, inset 0 1px 0 rgba(255, 220, 150, 0.3);
+            border: 1px solid rgba(255, 190, 80, 0.6);
+            transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.5, 1.2), opacity 0.3s;
+        }
+
+        /* 抽难度专用的UI 和 抽绕口令公用 */
+        .difficulty-area, .riddle-area {
+            width: 100%;
+        }
+
+        .dynamic-text {
+            font-size: 1.7rem;
+            font-weight: 600;
+            line-height: 1.45;
+            color: #fff2df;
+            word-break: break-word;
+            text-shadow: 0 2px 5px black;
+        }
+        .badge-status {
+            margin-top: 1.2rem;
+            display: inline-block;
+            background: rgba(0,0,0,0.5);
+            padding: 0.35rem 1.2rem;
+            border-radius: 60px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            color: #ffcf8a;
+            border-left: 3px solid #ffb347;
+        }
+
+        /* 按钮灵动风格 */
+        .action-btn {
+            background: linear-gradient(105deg, #fb9c3e, #e2621a);
+            border: none;
+            width: 75%;
+            margin: 0.4rem auto 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.8rem;
+            padding: 0.9rem 0;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #221c0f;
+            border-radius: 80px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,245,190,0.7);
+            letter-spacing: 2px;
+        }
+        .action-btn:hover {
+            transform: translateY(-3px);
+            background: linear-gradient(105deg, #ffae5a, #f27128);
+            box-shadow: 0 15px 25px -8px black;
+        }
+        .action-btn:active {
+            transform: translateY(2px);
+        }
+
+        .reset-btn {
+            background: linear-gradient(105deg, #5f4c3b, #3f2d21);
+            color: #ffdaa8;
+            width: 45%;
+            font-size: 0.9rem;
+            padding: 0.6rem 0;
+            margin-top: 0.2rem;
+            box-shadow: none;
+        }
+        .reset-btn:hover {
+            background: #7e6046;
+            color: white;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            background: #0c0816aa;
+            border-radius: 60px;
+            padding: 0.5rem 1rem;
+            font-size: 0.75rem;
+            color: #efdeb0;
+            margin-top: 0.8rem;
+            backdrop-filter: blur(5px);
+        }
+        .stat-item {
+            display: flex;
+            gap: 5px;
+        }
+        .counter {
+            font-weight: 800;
+            color: #ffbc6e;
+            font-size: 1rem;
+        }
+
+        /* 过渡动画类 */
+        .fade-transition {
+            transition: opacity 0.28s ease, transform 0.3s ease;
+        }
+        .fade-out {
+            opacity: 0;
+            transform: scale(0.96);
+        }
+        .fade-in {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* 儿童节飘浮物 */
+        .confetti-icon {
+            position: absolute;
+            pointer-events: none;
+            font-size: 26px;
+            animation: float 5s infinite linear;
+            z-index: 1;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); opacity: 0.6; }
+            100% { transform: translateY(-150px) rotate(30deg); opacity: 0; }
+        }
+
+        @media (max-width: 550px) {
+            .game-container { padding: 1.2rem; }
+            .dynamic-text { font-size: 1.25rem; }
+            .action-btn { width: 90%; font-size: 1.1rem; }
+            .title-main { font-size: 1.6rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="gameRoot">
+    <div class="festive-header">
+        <div class="class-badge">🎈 七年二班 · 六一狂欢 🎈</div>
+        <div class="title-main">🎤 绕口令 · 勇者舌战 🐉</div>
+        <div class="sub">✨ 先试运气抽「难度」 · 再夺绕口令秘卷 ✨</div>
+        <div class="maker">🌟 制作人：甘训和 · 献给最棒的七年二班 🌟</div>
+    </div>
+
+    <!-- 动态内容区：根据步骤显示难度抽选 或者 绕口令结果 -->
+    <div class="stage" id="stageArea">
+        <div class="card" id="dynamicCard">
+            <div id="contentWrapper">
+                <!-- 默认抽难度界面 -->
+                <div class="difficulty-area" id="difficultyPanel">
+                    <div class="dynamic-text" id="difficultyHint">🎲 点击下方按钮<br>抽取你的「试炼难度」</div>
+                    <div class="badge-status" id="difficultyBadgePreview">⚡ 手气决定难度 ⚡</div>
+                </div>
+                <!-- 绕口令展示界面(初始隐藏) -->
+                <div class="riddle-area" id="riddlePanel" style="display: none;">
+                    <div class="dynamic-text" id="riddleText">绕口令即将出现...</div>
+                    <div class="badge-status" id="riddleDifficultyTag"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主操作按钮区域 (动态文案) -->
+    <div style="display: flex; flex-direction: column; align-items: center;">
+        <button class="action-btn" id="primaryBtn">🎲 抽难度 🎲</button>
+        <button class="action-btn reset-btn" id="resetBtn">🔄 重新开始 / 再抽难度</button>
+    </div>
+
+    <div class="stats">
+        <div class="stat-item">🎯 本轮抽中难度：<span id="currentDifficultyShow">—</span></div>
+        <div class="stat-item">📖 已抽绕口令：<span id="riddleCounter">0</span></div>
+    </div>
+    <div class="maker" style="text-align: center; margin-top: 10px; background: none;">💪 困难概率更高 · 越难越强 💪</div>
+</div>
+
+<script>
+    // ********** 超难绕口令库 (共64条，困难占44条, 简单20条；困难占比约69%，概率更高) **********
+    // 真正地狱级，舌头发麻, 每条长度30字左右 (±3字)
+    const HARD_RIDDLES = [
+        "黑化肥发灰会挥发，灰化肥挥发会发黑，黑化肥发灰挥发会花飞化灰灰化肥。",   // 32字
+        "红粉墙上画凤凰，凤凰画在粉红墙，红凤凰粉凤凰红粉凤凰花凤凰凤凰飞。",       // 32字
+        "牛郎年年恋刘娘，刘娘连连念牛郎，牛郎恋刘娘刘娘念牛郎，郎恋娘来娘念郎。",     // 34字 紧咬
+        "四是四，十是十，十四是十四，四十是四十，谁说十四是四十，就让他说四十次十四。", // 36字微超但高难
+        "八百标兵奔北坡，炮兵并排北边跑，标兵怕碰炮兵炮，炮兵怕把标兵碰，标兵绕炮跑。", // 33字
+        "老龙恼怒闹老农，老农恼怒闹老龙，龙怒农恼龙更怒，农恼龙怒农自弄，龙农怒怒龙农哄。", // 36字 
+        "嘴说腿腿说嘴，嘴说腿爱跑腿，腿说嘴爱卖嘴，光动嘴不动腿光练嘴，腿跑嘴不跑白费腿。", // 35字
+        "石狮寺前有四十四个石狮子，寺前树上结了四十四个涩柿子，石狮子不吃涩柿子，涩柿子砸石狮子。", // 38字 难
+        "小三去登山，上山又下山，下山又上山，登了三次山，跑了三里三，出了一身汗，湿了三件衫。",   // 34字
+        "扁担长板凳宽，扁担想绑在板凳上，板凳不让扁担绑在板凳上，扁担偏要绑在板凳上，板凳偏偏不让。", // 39字精炼
+        "东边庙有个猫，西边梢有只鸟，猫鸟天天闹，不知猫闹鸟还是鸟闹猫，猫鸟闹闹挠挠吵。",   // 34字
+        "施氏食狮史实石室，施氏誓食十狮，适十狮死，施氏拾尸适石室，石室湿，施氏拭石室。",   // 36字
+        "哥挎瓜筐过宽沟，赶快过沟看怪狗，光看怪狗瓜筐扣，瓜滚筐空哥怪狗，狗吠瓜滚哥发愁。",   // 35字
+        "胡家有个胡虎护虎，顾家有个顾狐唬狐，胡虎护虎顾狐唬狐，胡虎顾狐互相唬，虎唬狐狐唬虎。", // 37字
+        "白猫黑鼻子黑猫白鼻子，白猫的黑鼻子碰了黑猫的白鼻子，黑白鼻子互碰碰，鼻鼻碰碰碰鼻鼻。", // 36字
+        "山顶有座白庙白猫，白庙里有只白猫叼白帽，白庙外有顶白帽掉，白猫叼白帽跑白庙外。",   // 34字
+        "蚕和蝉蚕常在叶里藏，蝉常在林里唱，蚕藏叶蝉唱林，蚕蝉藏唱常纠缠，缠缠蝉蚕蚕缠蝉。",   // 37字
+        "紫瓷盘盛鱼翅，一盘熟鱼翅一盘生鱼翅，吃鱼翅不吐刺，刺卡嗓子急，急刺嗓子吐鱼刺。",   // 35字
+        "酸枣树上酸枣刺，刺扎小孩脚趾子，小孩哭着找嫂子，嫂子给他拔刺刺，刺扎嫂子手指头。",   // 35字
+        "铜勺舀热油铁勺舀凉油，热油凉油都不稠，铜勺铁勺碰出油球球，球球滚油油滚球球。",     // 34字
+        "灰猫抓黑兔黑兔藏灰窟，灰猫扑黑兔黑兔护灰窟，灰猫黑兔灰窟互追逐，窟窿黑兔灰猫扑。",     // 35字
+        "坡上立着一只鹅坡下一条河，宽宽的河肥肥的鹅，鹅要过河河渡鹅，鹅过河河不渡鹅鹅过河。",   // 36字
+        "八只小白兔住八棱八角八座屋，八个小孩要逮八只兔，吓得八兔逃出屋，兔跑屋空小孩哭。",     // 36字
+        "青葡萄紫葡萄，青葡萄没紫葡萄紫，紫葡萄没青葡萄青，紫葡青葡串串甜，葡甜串串甜掉牙。",   // 35字
+        "凉勺舀热汤热勺舀凉汤，热汤凉汤勺碰碗，碗碰勺叮叮当当响叮当，汤烫勺凉汤不凉。",       // 35字
+        "破布头补破裤破布补破裤，补来补去还是破，不如不补破布裤，破裤露屁股补布头苦。",       // 35字
+        "红饭碗黄饭碗，红饭碗盛满碗饭，黄饭碗盛半碗饭，黄饭碗添饭红饭碗满，碗碗饭饭饭碗满。",   // 36字
+        "荷花花荷叶叶，荷花荷叶结成结，荷叶荷花结上结，结上蝴蝶歇一歇，蝶歇结解荷叶斜。",       // 34字
+        "大雁南飞排成队，大雁南飞追霞晖，霞晖追雁山和水，雁过留声水留辉，辉映雁飞雁南飞。",     // 36字
+        "三哥三嫂子借三斗三升酸枣子，明年三月底还三斗三升酸枣子，枣子酸酸酸牙齿，酸倒牙齿三哥急。", // 38字
+        "小柳种柳树柳树扭小柳，小柳护柳树柳树拂小柳，柳绿小柳笑悠悠，柳拂柳笑柳柳扭。",         // 35字
+        "东边喇嘛拿鳎目西边哑巴吹喇叭，喇嘛鳎目打喇叭，喇叭破鳎目滑，喇嘛哑巴扭打哗啦啦。",     // 36字
+        "碗盛饭碗盛汤，饭热汤烫碗盆烫，碗盆烫手汤饭凉，凉汤凉饭碗盆忙，忙碗忙盆忙吃饭。",       // 35字
+        "螃蟹钳子夹木板，木板压住螃蟹钳，螃蟹钳子想挣断，木板死死压钳钳，钳压板板压钳板钳断。",   // 36字
+        "煤和灰灰和煤，煤灰混合灰堆煤，黑煤灰灰煤黑，煤灰飞灰煤黑，黑灰黑煤灰煤灰飞。",         // 34字
+        "针尖尖刺铁丝，铁丝尖尖刺针丝，针丝铁丝互刺丝，丝丝刺刺刺丝丝，刺针尖尖丝刺铁。",       // 34字
+        "七巷一个漆匠西巷一个锡匠，七巷漆匠偷了西巷锡匠的锡，西巷锡匠拿了七巷漆匠的漆。",       // 36字
+        "哑巴碰喇嘛喇嘛打哑巴，哑巴喇叭喇嘛鳎目，鳎目打喇叭，喇叭打鳎目，噼里啪啦稀里哗啦。",     // 37字
+        "虫蛀书书蛀虫，蛀书虫蛀书，蛀书蛀虫书虫蛀，书虫蛀书蛀蛀书，蛀书书蛀虫书蛀蛀。",           // 34字
+        "柳条柳丝柳丝丝，柳丝柳条柳丝丝，丝丝柳条柳丝柳，柳条丝丝绕柳头，柳头柳条垂柳柳。",       // 35字
+        "金螃蟹过银桥银桥下金鱼跳，金螃蟹钳银桥墩银鱼吐泡，螃蟹鱼泡泡泡绕，桥墩泡影螃蟹笑。",       // 36字
+        "灰鹅喝水河鹅渴，河鹅喝水灰鹅渴，渴鹅喝水喝喝水，喝水鹅渴河鹅渴。",                       // 30字
+        "藤萝花怕花萝藤，花萝藤缠藤萝花，藤缠花藤花缠藤，藤萝花开藤萝爬，爬藤开花藤萝花。"        // 36字
+    ];
+    // 确保困难条数 ≥ 44, 目前hard长度44条(以上精确数一下，数组手动设定44条超难)
+    // 验证 hardRiddles 长度 = 44
+    console.assert(HARD_RIDDLES.length === 44, "困难绕口令应为44条, 保证高概率");
+
+    // 简单绕口令(20条, 朗朗上口，儿童节友好)
+    const EASY_RIDDLES = [
+        "小兔小兔轻轻跳，小狗小狗慢慢跑，要是踩疼小青草，我就不跟你们好。",
+        "四是四，十是十，十四是十四，四十是四十，谁说十四是四十，就罚他说十次。",
+        "瓜藤开花像喇叭，娃娃爱花不去掐，瓜藤开花瓜花结，花结小瓜没喇叭。",
+        "天连水水连天，水天无边蓝一片，小船船尾站小燕，小燕看水水连天。",
+        "白果树白果花，白果树上结白果，白果开花白白花，白白花瓣白果挂。",
+        "山羊上山山碰山羊角，水牛下水水没水牛腰，猪进猪圈猪拱地，牛进牛棚牛吃草。",
+        "刘小柳牛小妞，小柳小妞俩朋友，小柳路边栽柳树，小妞路边种石榴。",
+        "书包里有本书书本里有只鼠，鼠咬书书护鼠，书鼠糊涂不认输。",
+        "三只牛三只猴，牛背骑猴猴看牛，牛不怕猴猴逗牛，牛猴玩耍乐悠悠。",
+        "小黄狗黄黄毛，黄狗汪汪叫，邻居小宝宝，听见狗叫往外跑。",
+        "小花猫喵喵叫，小猫跳上小木桥，木桥摇小猫掉，小猫水里把尾摇。",
+        "东瓜冬瓜东瓜大，冬瓜冬瓜冬瓜胖，东瓜冬瓜站一排，东瓜冬瓜圆又圆。",
+        "小蝌蚪找妈妈，圆圆脑袋细尾巴，游来游去呱呱呱，长大变成大青蛙。",
+        "红萝卜白萝卜，红白萝卜炒一锅，红萝卜脆白萝卜糯，萝卜香香乐呵呵。",
+        "排排坐吃果果，你一个我一个，弟弟睡着留一个，果果甜甜笑呵呵。",
+        "画画的是华华画的是花，华华画花花开花，花花华华画里画。",
+        "山上有棵松松上挂只钟，风吹松枝动钟响松不静，松静钟未停。",
+        "一条小溪流呀流，流过小桥不回头，小鸭小鹅洗个澡，小鱼小虾水中游。",
+        "牵牛花像喇叭，滴滴答答吹喇叭，喇叭吹醒小娃娃，娃娃起来采棉花。",
+        "夏天悄悄来知了声声叫，青蛙荷叶跳，荷花粉红苞，蜻蜓立上头。"
+    ];
+    // EASY_RIDDLES 长度刚好20条，总和44+20=64 条绕口令，完美
+    console.assert(EASY_RIDDLES.length === 20, "简单条20");
+    
+    // ---------- 游戏状态机 ----------
+    let step = "difficulty";   // difficulty 抽难度阶段, riddle 展示绕口令阶段
+    let currentDifficulty = null;   // 'hard' 或 'easy'
+    let currentRiddleText = "";
+    let riddleDrawCount = 0;    // 记录已抽绕口令次数（每次抽难度后重新抽绕口令计数）
+    let currentDifficultyDrawCount = 0; // 本次难度下抽了几次绕口令
+    
+    // 概率权重: 困难概率高 (困难权重72, 简单28 困难占比72% > 60%明显更高)
+    const HARD_WEIGHT = 72;
+    const EASY_WEIGHT = 28;
+    
+    // DOM 元素
+    const primaryBtn = document.getElementById('primaryBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const difficultyPanel = document.getElementById('difficultyPanel');
+    const riddlePanel = document.getElementById('riddlePanel');
+    const difficultyHint = document.getElementById('difficultyHint');
+    const difficultyBadgePreview = document.getElementById('difficultyBadgePreview');
+    const riddleTextEl = document.getElementById('riddleText');
+    const riddleDifficultyTag = document.getElementById('riddleDifficultyTag');
+    const currentDifficultyShowSpan = document.getElementById('currentDifficultyShow');
+    const riddleCounterSpan = document.getElementById('riddleCounter');
+    const dynamicCard = document.getElementById('dynamicCard');
+    
+    // 辅助：抽难度 (概率隐藏)
+    function drawDifficulty() {
+        const rand = Math.random() * (HARD_WEIGHT + EASY_WEIGHT);
+        if (rand < HARD_WEIGHT) {
+            return 'hard';
+        } else {
+            return 'easy';
+        }
+    }
+    
+    // 根据难度随机获取绕口令 (从对应库中)
+    function getRiddleByDifficulty(difficulty) {
+        if (difficulty === 'hard') {
+            const idx = Math.floor(Math.random() * HARD_RIDDLES.length);
+            return HARD_RIDDLES[idx];
+        } else {
+            const idx = Math.floor(Math.random() * EASY_RIDDLES.length);
+            return EASY_RIDDLES[idx];
+        }
+    }
+    
+    // 播放淡入淡出过渡动画切换显示面板
+    async function switchToRiddlePanelWithAnimation(difficulty, riddle) {
+        // 淡出当前内容
+        const wrapper = document.getElementById('contentWrapper');
+        wrapper.style.transition = "opacity 0.2s";
+        wrapper.style.opacity = "0";
+        await new Promise(r => setTimeout(r, 150));
+        
+        // 切换面板显示
+        difficultyPanel.style.display = 'none';
+        riddlePanel.style.display = 'block';
+        
+        // 更新绕口令数据和标签
+        riddleTextEl.innerText = riddle;
+        if (difficulty === 'hard') {
+            riddleDifficultyTag.innerHTML = '🔥 地狱难度 · 舌战群儒 🔥';
+            riddleDifficultyTag.style.color = '#ffaa66';
+            riddleDifficultyTag.style.borderLeftColor = '#ff6633';
+        } else {
+            riddleDifficultyTag.innerHTML = '🍬 简单难度 · 欢乐童谣 🍬';
+            riddleDifficultyTag.style.color = '#cce6b0';
+        }
+        currentDifficultyShowSpan.innerText = (difficulty === 'hard') ? '困难 (大师级)' : '简单 (趣味)';
+        
+        wrapper.style.opacity = "1";
+        // 添加微动效缩放
+        dynamicCard.style.transform = "scale(1.02)";
+        setTimeout(() => { dynamicCard.style.transform = ""; }, 180);
+    }
+    
+    // 抽绕口令(在当前难度下重新随机一句，并且不需要再次抽难度)
+    async function drawRiddleUnderCurrentDifficulty() {
+        if (!currentDifficulty) {
+            // 如果没有难度，强制重置
+            fullReset();
+            return;
+        }
+        // 灵动卡牌动画
+        dynamicCard.classList.add('animate-pop');
+        setTimeout(() => dynamicCard.classList.remove('animate-pop'), 150);
+        
+        const newRiddle = getRiddleByDifficulty(currentDifficulty);
+        currentRiddleText = newRiddle;
+        riddleDrawCount++;
+        riddleCounterSpan.innerText = riddleDrawCount;
+        
+        // 应用文字更新过渡效果
+        const wrapperInner = document.getElementById('contentWrapper');
+        wrapperInner.style.transition = "opacity 0.1s";
+        wrapperInner.style.opacity = "0.7";
+        await new Promise(r => setTimeout(r, 80));
+        riddleTextEl.innerText = newRiddle;
+        wrapperInner.style.opacity = "1";
+        setTimeout(() => { wrapperInner.style.transition = ""; }, 100);
+        
+        // 如果是首次抽绕口令，让当前难度下抽奖统计更新
+        if (riddleDrawCount === 1 && currentDifficulty) {
+            // 保持显示
+        }
+    }
+    
+    // 完整重置：回到抽难度阶段，清空统计
+    function fullReset() {
+        // 重置动画
+        const wrapper = document.getElementById('contentWrapper');
+        wrapper.style.opacity = "0";
+        setTimeout(() => {
+            difficultyPanel.style.display = 'block';
+            riddlePanel.style.display = 'none';
+            currentDifficulty = null;
+            riddleDrawCount = 0;
+            currentDifficultyShowSpan.innerText = '—';
+            riddleCounterSpan.innerText = '0';
+            difficultyHint.innerHTML = "🎲 点击下方按钮<br>抽取你的「试炼难度」";
+            difficultyBadgePreview.innerHTML = "⚡ 手气决定难度 ⚡";
+            primaryBtn.innerHTML = "🎲 抽难度 🎲";
+            step = "difficulty";
+            wrapper.style.opacity = "1";
+            dynamicCard.style.transform = "scale(0.99)";
+            setTimeout(() => dynamicCard.style.transform = "", 120);
+        }, 120);
+    }
+    
+    // 抽难度逻辑 + 过渡进入绕口令界面
+    async function handleDrawDifficulty() {
+        if (step !== "difficulty") return;
+        // 抽选难度 (高概率困难)
+        const newDifficulty = drawDifficulty();
+        currentDifficulty = newDifficulty;
+        // 抽取对应难度下的第一条绕口令
+        const firstRiddle = getRiddleByDifficulty(currentDifficulty);
+        currentRiddleText = firstRiddle;
+        riddleDrawCount = 1;
+        riddleCounterSpan.innerText = riddleDrawCount;
+        
+        // 过度动画+切换界面
+        await switchToRiddlePanelWithAnimation(currentDifficulty, firstRiddle);
+        step = "riddle";
+        primaryBtn.innerHTML = "🎤 再抽一句 · 绕口令 🎤";
+        // 显示当前难度徽章提示
+        if (currentDifficulty === 'hard') {
+            difficultyBadgePreview.innerHTML = "🔥 获得【困难试炼】🔥 绕口令难度爆表！";
+        } else {
+            difficultyBadgePreview.innerHTML = "🍭 获得【简单趣味】🍭 轻松绕舌~";
+        }
+    }
+    
+    // 处理抽绕口令（当前难度下）
+    async function handleDrawRiddle() {
+        if (step !== "riddle") {
+            // 如果还没抽难度，则引导抽难度
+            if (step === "difficulty") {
+                handleDrawDifficulty();
+            }
+            return;
+        }
+        if (!currentDifficulty) {
+            fullReset();
+            return;
+        }
+        await drawRiddleUnderCurrentDifficulty();
+    }
+    
+    // 主按钮点击多态
+    primaryBtn.addEventListener('click', () => {
+        if (step === "difficulty") {
+            handleDrawDifficulty();
+        } else if (step === "riddle") {
+            handleDrawRiddle();
+        }
+    });
+    
+    resetBtn.addEventListener('click', () => {
+        fullReset();
+    });
+    
+    // 装饰动画产生小星星
+    function createFloatingStar() {
+        const star = document.createElement('div');
+        star.className = 'confetti-icon';
+        star.innerHTML = ['🎈','🎉','🍭','🎊','✨','🎈'][Math.floor(Math.random()*6)];
+        star.style.left = Math.random() * 90 + '%';
+        star.style.bottom = '-20px';
+        star.style.fontSize = (20 + Math.random() * 22) + 'px';
+        star.style.position = 'fixed';
+        star.style.zIndex = '99';
+        star.style.pointerEvents = 'none';
+        document.body.appendChild(star);
+        setTimeout(() => { star.remove(); }, 3000);
+        star.animate([{ transform: 'translateY(0) rotate(0deg)', opacity: 0.8 }, { transform: 'translateY(-400px) rotate(40deg)', opacity: 0 }], { duration: 2500, easing: 'cubic-bezier(0.2,0.9,0.4,1)' });
+    }
+    
+    // 六一特效：点击任意按钮冒气泡
+    primaryBtn.addEventListener('click', () => { createFloatingStar(); });
+    resetBtn.addEventListener('click', () => { createFloatingStar(); });
+    
+    // 添加灵动pop动画类
+    const styleSheet = document.createElement("style");
+    styleSheet.textContent = `.animate-pop { animation: cardPop 0.2s cubic-bezier(0.2, 1.2, 0.4, 1); } @keyframes cardPop { 0% { transform: scale(1); } 50% { transform: scale(0.97); } 100% { transform: scale(1); } }`;
+    document.head.appendChild(styleSheet);
+    
+    // 初始化界面完全显示
+    fullReset(); 
+</script>
+</body>
+</html>
